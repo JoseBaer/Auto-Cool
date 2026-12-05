@@ -1,1 +1,1 @@
-
+This code needs to loaded onto the ESP32 along with the necessary graphic files. The Arduino code uses LittleFS, but there are other methods
