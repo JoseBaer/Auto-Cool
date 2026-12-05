@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+ <link href="http://airscapefans.com/favicon.ico" rel="shortcut icon" />
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="text/javascript">
+    
+    
+    
+    
+function submitform(action)
+{
+var xmlhttp;
+if (window.XMLHttpRequest)
+  {// code for IE7+, Firefox, Chrome, Opera, Safari
+  xmlhttp=new XMLHttpRequest();
+  }
+else
+  {// code for IE6, IE5
+  xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+  }
+xmlhttp.onreadystatechange=function()
+  {
+  if (xmlhttp.readyState==4 && xmlhttp.status==200)
+    {
+     var dateobj= new Date();
+     first_update_time=dateobj.getTime();
+     var update_timer=self.setInterval("check_update_time()",5000);
+     window.update_timer=update_timer;
+     var resp=xmlhttp.responseText;
+
+        var fanspeed=decode(resp,'fanspd',6);
+        var timeremaining=decode(resp,'timeremaining',13);
+        timeremaining= Math.floor(timeremaining/60) + ' hr ' + timeremaining%60 +' min';
+        var doorinprocess=decode(resp,'doorinprocess',13);
+        var macaddr=decode(resp,'macaddr',7);
+        var ipaddr=decode(resp,'ipaddr',6);
+        var model=decode(resp,'model',5);
+        var softver=decode(resp,'softver',7);
+        var interlock1=decode(resp,'interlock1',10);
+        var interlock2=decode(resp,'interlock2',10);
+        var CFM=decode(resp,'cfm',3);
+        var power=decode(resp,'power',5);
+        var house_temp=decode(resp,'house_temp',10);
+        var server_response=decode(resp,'server_response',15);
+        var dns1=decode(resp,'DNS1',4);
+        power=parseInt(power);
+        CFM=parseInt(CFM);
+        var oa_temp=decode(resp,'oa_temp',7);
+        var attic_temp=decode(resp,'attic_temp',10);
+        var cooling_power=Math.floor((house_temp-oa_temp)*1.08*CFM);
+        if (power >1)
+            {var cfmperwatt= CFM/power;
+            var EER=Math.floor(cooling_power/power);
+        }
+        else
+            {var cfmperwatt=0;
+           var EER=0;
+        }
+
+// set data boxes
+       	document.getElementById('speed').innerHTML = fanspeed;
+        document.getElementById('speed').style.color="black";
+        document.getElementById('messages').style.display="none";
+        if (interlock1 ==1){
+            document.getElementById('speed').innerHTML=document.getElementById('speed').innerHTML+ "**";
+            document.getElementById('messages').innerHTML="Disabled by Interlock";
+            document.getElementById('speed').style.color="red";
+            document.getElementById('messages').style.display="block";
+            document.getElementById('notes-interlock').style.display="block";
+        }
+        else if (interlock2 ==1){
+            document.getElementById('speed').innerHTML=document.getElementById('speed').innerHTML+ "*";
+            document.getElementById('messages').innerHTML="Reduced by Pressure Control";
+            document.getElementById('speed').style.color="red";
+            document.getElementById('messages').style.display="block";
+            document.getElementById('notes-pressure').style.display="block";
+        }
+        else {
+            document.getElementById('notes-pressure').style.display="none";
+            document.getElementById('notes-interlock').style.display="none";
+        }
+    document.getElementById('cfm').innerHTML =  CFM.toFixed(0);
+	document.getElementById('power').innerHTML = power.toFixed(0);
+	document.getElementById('cfmperwatt').innerHTML = cfmperwatt.toFixed(1);
+	document.getElementById('timeremaining').innerHTML =  timeremaining  ;
+ 	document.getElementById('macaddr').innerHTML =  macaddr  ;
+	document.getElementById('ipaddr').innerHTML =  ipaddr ;
+ //	document.getElementById('model').innerHTML =  model  ;
+   	document.getElementById('model1').innerHTML =  model + " Control";
+	document.getElementById('softver').innerHTML =  softver ;
+    document.getElementById('house_temp').innerHTML =  house_temp  ;
+    document.getElementById('oa_temp').innerHTML =  oa_temp  ;
+    document.getElementById('attic_temp').innerHTML =  attic_temp  ;
+ /*   document.getElementById('server_response').innerHTML =  server_response ; */
+    document.getElementById('dns1').innerHTML =  dns1 ;
+    document.getElementById('cooling_power').innerHTML =  cooling_power +' BTUh';
+   document.getElementById('EER').innerHTML =  EER;
+ refreshdiv=document.getElementById('refresh');
+   if (doorinprocess==1) {
+            refreshdiv.style.textDecoration="blink";
+            refreshdiv.innerHTML="waiting for doors to open"}
+         else {
+            refreshdiv.style.textDecoration="";
+            refreshdiv.innerHTML="Click to Refresh"}
+    }
+  }
+xmlhttp.open("GET","fanspd.cgi?dir=" + action, true)
+xmlhttp.send();
+}
+function updater(formaction)
+{
+submitform(formaction);
+refreshcount++;
+if (refreshcount >maxcount)
+	{
+	window.clearInterval(interv);
+	refreshcount=0;
+	}
+}
+function submit_refresh(action,count)
+{
+document.getElementById("data1").style.opacity="1";
+maxcount=count;
+submitform(action);
+window.clearInterval(interv);
+interv=self.setInterval("updater(0)",3000);
+}
+
+
+function toggle() {
+var ele = document.getElementById("techdata");
+var show = document.getElementById("show");
+var hide = document.getElementById("hide");
+    if(ele.style.display == "none") {
+        ele.style.display = "block";
+        show.style.display="none";
+        hide.style.display="block";
+    }
+    else {
+    ele.style.display = "none";
+    show.style.display="block";
+    
+    hide.style.display="none";
+    show.innerHTML = "Show Tech Data";
+    }
+}
+function decode(resp,field,namelength){
+        var xml1="<"+field + ">";
+        var xml2="</"+field + ">";
+	var demarc = resp.indexOf(xml1)+namelength+2;
+        var demarc2=resp.indexOf(xml2);
+	var data = resp.substring(demarc,demarc2);
+        return data;
+}
+function check_update_time() {
+    var update_time=timer1(first_update_time);
+    if (update_time > +60)
+        {
+        if (window.update_timer !="undefined") clearInterval(window.update_timer);
+        
+        }
+    if ( Number(update_time) > 59)
+    //{document.getElementById('refresh').innerHTML= "Refresh </br>(Data is more than 1 minute old"; }
+    {
+     //   document.getElementById('refresh2').style.display='block';
+        document.getElementById("data1").style.opacity="0.4";
+    }
+}
+function timer1(time0){
+    var date1=new Date();
+    var timed=date1.getTime();
+    timed=Math.floor((timed-time0)/1000);
+    return timed;
+}
+
+var refreshcount=0;
+var maxcount=2;
+var interv=self.setInterval("updater(0)",2000);
+
+
+</script>
+<style>
+#main {
+margin: auto;
+position: relative;
+float: none;
+z-index: 2;
+width:330px;
+
+ }
+#remote {
+width:330px;
+height:260px;
+background-repeat:no-repeat;
+}
+.button {
+
+height:49%;
+float:left;
+position:relative;
+}
+.databox{
+overflow:hidden;
+width:330px;
+position: relative;
+box-shadow: 0px 7px 10px 2px #888888;
+color: #2F2F2F;
+font: 1.0em 'Droid Sans',Arial,sans-serif;
+margin-top:15px;
+}
+
+.dataleft,.dataright {
+margin: auto;
+border-bottom: 1px solid #888888;
+position: relative;
+height:20px;
+width:45%;
+float:left;
+text-align:right;
+}
+.dataright {
+width:54%;
+}
+
+#status {
+display:none;
+color: red;
+font-size: 16px;
+height: 30px;
+margin: auto;
+position: relative;
+text-align: center;
+text-decoration: blink;
+}
+
+button {
+width:99%;
+text-align: center;
+margin: 0px auto;
+display:block;
+color:navy;
+z-index: 3;
+border: 2px solid green;
+border-radius: 5px 5px 5px 5px;
+}
+.fullrow{
+
+position:relative;
+width:325px;
+text-align: center;
+margin: 0 auto;
+}
+#messages {
+    display:none;
+    width:100%;
+    font-size:20px;
+    font-style:italic;
+    border:2px solid red;
+    border-radius: 5px 5px 5px 5px;
+    float:none;
+    overflow:hidden;
+    text-align: center;
+
+}
+.databox #techdata {
+}
+.notes {
+    width:99%;
+    font-size:14px;
+    font-style:italic;
+    display: none;
+}
+#model1 {
+    width:100%;
+    text-align:center;
+    margin: 10px auto;
+    font-family: Arial;
+    font-size:28px;
+    font-weight: bold;
+    }
+</style>
+
+</head>
+<body> 
+<form id="form1"></form>
+<div id="main">
+    <div id="remote">
+        <div id="model1"><img src="wait-40.gif"></div>
+        <a href="javascript:submit_refresh(1,15);"><div id="speedup" class="button"><img src="speed_up.png"></div></a>
+        <a href="javascript:submit_refresh(2,1);"><div id="timer" class="button"><img src="timer.png"></div></a>
+        <a href="javascript:submit_refresh(3,1);"><div id="speeddown" class="button"><img src="speed_down.png"></div></a>
+        <a href="javascript:submit_refresh(4,1);"><div id="stop" class="button"><img src="stop.png"></div></a>
+    </div>
+    <div class="databox"id="data1">
+		<div class="dataleft">Speed:</div><div class="dataright" id="speed"></div>
+		<div class="dataleft">CFM:</div><div class="dataright" id="cfm"></div>
+		<div class="dataleft">Power:</div><div class="dataright" id="power"></div>
+		<div class="dataleft">CFM/watt:</div><div class="dataright"  id="cfmperwatt"></div>
+		<div class="dataleft">Timer Remaining:</div><div class="dataright"  id="timeremaining"></div>
+ 		<div class="dataleft">Room Temperature:</div><div class="dataright"  id="house_temp"></div>
+ 		<div class="dataleft">OA Temperature:</div><div class="dataright"  id="oa_temp"></div>
+ 		<div class="dataleft">Attic Temperature:</div><div class="dataright"  id="attic_temp"></div>
+ 		<div class="dataleft">Cooling Power:</div><div class="dataright"  id="cooling_power"></div>
+		<div class="dataleft">EER:</div><div class="dataright"  id="EER"></div>
+ <!--		<div class="dataleft">Server_Response</div><div class="dataright"  id="server_response"></div> -->
+
+<!--		<button id="show" onclick="toggle();">Show Tech Data</button></div> -->
+		<!--	<div id="status">Waiting for Doors to Open</div> -->
+
+    </div>
+    
+    <div class="fullrow"><button id="refresh" onclick="submit_refresh(0,5);">Click to Refresh Data</button>   </div>
+<div style="margin-top: 12px;">
+  <button id="autoCoolBtn" type="button" onclick="toggleAutoCool()" style="padding: 10px 16px; font-weight: bold; cursor: pointer;">
+    Auto Temp Mode: OFF
+  </button>
+</div>
+
+<script>
+  let isAutoCoolOn = false;
+
+  // Check current Auto Mode state from ESP32 when page opens
+  window.addEventListener("load", () => {
+    fetch("/auto")
+      .then(res => res.text())
+      .then(state => updateAutoButton(state.trim() === "1"))
+      .catch(err => console.error("Failed to fetch auto state:", err));
+  });
+
+  function toggleAutoCool() {
+    const newState = isAutoCoolOn ? "0" : "1";
+    fetch("/auto?enable=" + newState)
+      .then(res => res.text())
+      .then(state => updateAutoButton(state.trim() === "1"))
+      .catch(err => console.error("Failed to toggle auto mode:", err));
+  }
+
+  function updateAutoButton(enabled) {
+    isAutoCoolOn = enabled;
+    const btn = document.getElementById("autoCoolBtn");
+    btn.textContent = enabled ? "Auto Temp Mode: ON" : "Auto Temp Mode: OFF";
+    btn.style.backgroundColor = enabled ? "#2e7d32" : "#e0e0e0";
+    btn.style.color = enabled ? "#ffffff" : "#000000";
+  }
+</script>
+
+    <div  id="messages"></div>
+
+    <div class="databox"  >
+<!--		 <div class="fullrow"><button id="hide" onclick="toggle();">Hide Tech Data</button></div> -->
+<!--	        <div class="dataleft">Model:</div><div class="dataright" id="model"></div>  -->
+		<div class="dataleft">IP Address:</div><div class="dataright" id="ipaddr"></div>
+		<div class="dataleft">MAC Address:</div><div class="dataright" id="macaddr"></div>
+		<div class="dataleft">Prim. DNS:</div><div class="dataright" id="dns1"></div>
+		<div class="dataleft">Software Version:</div><div class="dataright"  id="softver"></div>
+	</div>
+	<div class="databox"  >
+ 		<div id="notes-pressure" class="notes">* Pressure Control means that the differential pressure switch
+            has determined that your house pressure is too low. Open more windows
+            and reset by clicking the fan-speed-up button </div>
+ 		<div id="notes-interlock" class="notes">** Interlock Control means that an external switch (smoke detector, other controls) is
+            not allowing the whole house fan to operate. Reset the external interlock and then resume normal operation.
+           </div>
+	</div>
+
+</div>
+</body>
+</html>
