@@ -8,5 +8,6 @@ The STL files will let you 3d print a custom faceplate for a 2-gang outlet box. 
 There are also 3d print STL files for a 2-gang wall bracket and the mounting arm
 
 <img src="https://mail.google.com/mail/u/0/?ui=2&amp;ik=84bd99c55b&amp;attid=0.1&amp;permmsgid=msg-a:r2994614841199683044&amp;th=1a24c42bd85686bb&amp;view=fimg&amp;fur=ip&amp;permmsgid=msg-a:r2994614841199683044&amp;sz=s0-l75-ft&amp;attbid=ANGjdJ9Sw6lU9quvJ13BT3HGfBbteVVIZWhqeGMhy6B-zMPrw-KouMbAkubznWiWDOL9MazIWxFsnEoyAuvC2O2m-c6wW65Z593cvVBfU9l1cZz184Cy5P6SNDyYwRA&amp;disp=emb&amp;realattid=ii_1a24c42af43e916d1d71&amp;zw"/><img width="270" height="600" alt="image" src="https://github.com/user-attachments/assets/c69d272c-f796-497b-bc4b-0ebbb9713ba2" />
+<img width="685" height="566" alt="image" src="https://github.com/user-attachments/assets/9f8ecef9-af6e-4cd5-bd43-af29e239dc52" />
 
 <img width="999" height="1331" alt="PXL_20261206_170927549 MP" src="https://github.com/user-attachments/assets/c78b5aa8-c5fe-4477-bc86-42a66cdc7785" />
